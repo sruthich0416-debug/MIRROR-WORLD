@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MIRROR WORLD V2.9 — Future Simulator</title>
+<style>
+:root{--bg:#080d1b;--panel:#111a30;--line:#263657;--cyan:#65e7f2;--violet:#a78bfa;--muted:#aab6d0;--white:#f4f7ff}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:radial-gradient(circle at 80% 0%,#20204a 0,transparent 34%),radial-gradient(circle at 0% 45%,#103044 0,transparent 30%),var(--bg);color:var(--white);min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:22px 7%;border-bottom:1px solid #ffffff16}
+.logo{font-weight:900;letter-spacing:3px;font-size:19px}.logo span{color:var(--cyan)}
+.pill{border:1px solid #65e7f255;color:var(--cyan);border-radius:30px;padding:7px 12px;font-size:12px}
+main{width:min(1050px,90%);margin:0 auto;padding:54px 0 70px}
+.hero{text-align:center;margin-bottom:35px}
+.eyebrow{color:var(--cyan);letter-spacing:4px;font-size:11px;font-weight:800}
+h1{font-size:clamp(38px,7vw,68px);line-height:1.02;margin:15px 0;background:linear-gradient(90deg,#fff,#75eaf3,#b9a3ff);-webkit-background-clip:text;color:transparent}
+.sub{color:var(--muted);max-width:650px;margin:0 auto;line-height:1.7}
+.panel{background:linear-gradient(145deg,#141f38ed,#0d1529f2);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,4vw,34px);box-shadow:0 22px 80px #0005}
+h2{font-size:22px;margin:0 0 8px}.hint{color:var(--muted);font-size:14px;line-height:1.6;margin:0 0 22px}
+label{display:block;font-size:13px;color:#dbe5ff;margin:17px 0 8px}
+select{width:100%;background:#091226;color:white;border:1px solid #344568;border-radius:11px;padding:14px;font-size:15px;outline:none}
+button{border:0;border-radius:12px;padding:14px 20px;font-size:14px;font-weight:800;cursor:pointer;transition:.2s}
+.primary{background:linear-gradient(100deg,var(--cyan),#a8a0ff);color:#07101e;width:100%;margin-top:23px}
+button:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.secondary{background:#1b2945;color:#e8f0ff;border:1px solid #405477}
+.note{font-size:12px;color:#95a5c5;text-align:center;margin-top:17px}
+#results{display:none;margin-top:25px}
+.result-head{display:flex;justify-content:space-between;gap:15px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:#0a1429;border:1px solid #2b3c60;border-radius:16px;padding:19px}
+.card .tag{font-size:10px;letter-spacing:2px;color:var(--cyan);font-weight:800}
+.card h3{font-size:18px;margin:10px 0}
+.card p{color:#b8c4dd;font-size:13px;line-height:1.65}
+.card strong{color:#fff}
+.disclaimer{border-left:3px solid var(--violet);padding:12px 15px;background:#a78bfa12;color:#c8d0e8;font-size:12px;line-height:1.6;margin-top:17px}
+footer{text-align:center;color:#7787a8;font-size:12px;padding:0 20px 30px}
+
+.compare-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+.compare-card{background:#0a1429;border:1px solid #2b3c60;border-radius:16px;padding:16px;min-width:0}
+.compare-card h3{font-size:16px;margin:8px 0;color:#fff}
+.compare-card p{color:#b8c4dd;font-size:12px;line-height:1.55}
+.compare-year{color:var(--cyan);font-weight:800;letter-spacing:1px;font-size:11px}
+@media(max-width:850px){.compare-grid{grid-template-columns:1fr}}
+@media(max-width:720px){.cards{grid-template-columns:1fr}header{padding:18px 5%}main{padding-top:38px}}
+
+/* MIRROR WORLD V2.6 additions */
+.new-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.world-tile{min-height:155px;border:1px solid #405477;border-radius:16px;padding:18px;background:linear-gradient(135deg,#172b45,#342b69 60%,#126071);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.world-tile .emoji{font-size:32px}.world-tile h3{margin:12px 0 5px}.world-tile p{font-size:12px;color:#e0eaff;line-height:1.5;margin:0}
+.chat-log{height:250px;overflow:auto;background:#091226;border:1px solid #344568;border-radius:13px;padding:13px;margin:14px 0}
+.chat-bubble{max-width:90%;padding:11px 13px;border-radius:13px;margin:8px 0;font-size:13px;line-height:1.55;white-space:pre-wrap}
+.chat-bubble.user{margin-left:auto;background:#25415e;color:#fff}.chat-bubble.bot{background:#172541;color:#dce8ff}
+.chat-controls{display:flex;gap:9px}.chat-controls input{flex:1;min-width:0}
+.v24-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.v24-actions button{flex:1}
+.stat{background:#0a1429;border:1px solid #2b3c60;border-radius:14px;padding:16px}
+.stat strong{display:block;font-size:25px;color:var(--cyan);margin-top:5px}
+@media(max-width:520px){.chat-controls{flex-direction:column}.v24-actions button{width:100%;flex:auto}}
+
+</style>
+</head>
+<body>
+<header><div class="logo">MIRROR <span>WORLD</span></div><div class="pill">EXPERIMENT 001 · VERSION 2.9</div></header>
+<main>
+<section class="hero">
+  <div class="eyebrow">YOUR FUTURE. MANY POSSIBILITIES.</div>
+  <h1>Step into tomorrow.</h1>
+  <p class="sub">Imagine a future, make a choice, and explore how the world might change. Your decisions create different possible paths.</p>
+</section>
+<section class="panel">
+  <h2>Open a future simulation</h2>
+  <p class="hint">Choose a year, a world to explore, and the kind of decision people make. Then reveal three possible futures.</p>
+  <label for="idea">1. Write your own future question</label>
+  <input id="idea" type="text" maxlength="180" placeholder="Example: What if everyone used clean energy?" style="width:100%;background:#091226;color:white;border:1px solid #344568;border-radius:11px;padding:14px;font-size:15px;outline:none">
+  <label for="year">2. Choose your future year</label>
+  <select id="year"><option value="2030">2030</option><option value="2035" selected>2035</option><option value="2040">2040</option><option value="2050">2050</option></select>
+  <label for="topic">3. Choose a world</label>
+  <select id="topic">
+    <option value="college">The future of education</option>
+    <option value="city">The future of cities</option>
+    <option value="planet">The future of our planet</option>
+    <option value="technology">The future of technology</option>
+    <option value="robotics">The future of robotics</option>
+  </select>
+  <label for="choice">4. Choose a major decision</label>
+  <select id="choice">
+    <option value="balanced">Use new technology carefully and share its benefits</option>
+    <option value="fast">Adopt new technology as quickly as possible</option>
+    <option value="people">Put people, fairness and wellbeing first</option>
+  </select>
+  <button class="primary" id="run">✦ REVEAL MY POSSIBLE FUTURES</button>
+  <button class="secondary" id="compare" style="margin-top:12px;width:100%">⇄ Compare all 3 decisions</button>
+  <p class="note">No account needed · Your choices stay in this browser session</p>
+</section>
+<section id="results" class="panel" aria-live="polite">
+  <div class="result-head"><div><div class="eyebrow">SIMULATION COMPLETE</div><h2 id="resultTitle">Possible futures</h2></div><button class="secondary" id="reset">↻ Try another future</button></div>
+  <div class="cards" id="cards"></div>
+  <button class="secondary" id="save" style="margin-top:18px;width:100%">☆ Save this experiment</button>
+  <button class="secondary" id="downloadReport" style="margin-top:12px;width:100%">↓ Download Future Report (.txt)</button>
+  <p id="reportMessage" class="note" aria-live="polite"></p>
+  <p id="saveMessage" class="note" aria-live="polite"></p>
+  <div class="disclaimer">MIRROR WORLD is a creative thought experiment, not a scientific forecast. These outcomes are illustrative possibilities based on the choices above—not facts about what will happen.</div>
+</section>
+<section class="panel" style="margin-top:22px">
+  <h2>My discoveries</h2>
+  <p class="hint">Experiments you save will appear here on this browser.</p>
+  <div id="history"><p class="note">No saved experiments yet.</p></div>
+</section>
+<section class="panel" style="margin-top:22px">
+  <h2>My Future Timeline</h2>
+  <p class="hint">Explore how your idea could develop over time.</p>
+  <div class="cards" id="timelineCards">
+    <div class="card">2026<br>Run a simulation to create your timeline.</div>
+  </div>
+  <p class="note">This is an imaginative timeline, not a prediction.</p>
+</section>
+<section class="panel" id="comparison" style="margin-top:22px;display:none" aria-live="polite">
+  <h2>Compare three possible paths</h2>
+  <p class="hint">The same topic is explored using three different decision styles.</p>
+  <div class="compare-grid" id="compareGrid"></div>
+  <p class="note">These are creative possibilities, not predictions.</p>
+</section>
+
+<section class="panel" id="insightPanel" style="margin-top:22px">
+  <h2>✦ Future Insight Studio</h2>
+  <p class="hint">Turn your selected future into a clear explanation, a short story, and a balanced look at benefits and challenges.</p>
+  <button class="primary" id="makeInsight" style="margin-top:0">CREATE MY FUTURE INSIGHT</button>
+  <div id="insightOutput" style="display:none;margin-top:22px" aria-live="polite">
+    <div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+      <article class="card"><div class="tag">01 · EXPLANATION</div><h3>What could happen?</h3><p id="insightExplain"></p></article>
+      <article class="card"><div class="tag">02 · FUTURE STORY</div><h3>A day in that world</h3><p id="insightStory"></p></article>
+      <article class="card"><div class="tag">03 · BENEFITS</div><h3>Possible advantages</h3><p id="insightBenefits"></p></article>
+      <article class="card"><div class="tag">04 · CHALLENGES</div><h3>Things to consider</h3><p id="insightChallenges"></p></article>
+    </div>
+    <p class="note">This is a creative, rule-based explanation—not a live AI response or a guaranteed prediction.</p>
+  </div>
+</section>
+
+<section class="panel" id="explorer" style="margin-top:22px">
+  <h2>✦ Interactive Future Explorer</h2>
+  <p class="hint">Ask a follow-up question about the future you just simulated. Choose a question to explore a deeper angle.</p>
+  <label for="followup">What would you like to explore?</label>
+  <select id="followup">
+    <option value="benefit">What could be the biggest benefit?</option>
+    <option value="risk">What is the biggest challenge?</option>
+    <option value="people">How could people's daily lives change?</option>
+    <option value="prepare">How can people prepare today?</option>
+  </select>
+  <button class="primary" id="exploreFollowup" style="margin-top:14px">EXPLORE THIS QUESTION</button>
+  <article class="card" id="followupAnswer" style="display:none;margin-top:18px" aria-live="polite">
+    <div class="tag">YOUR EXPLORATION</div><h3 id="followupTitle"></h3><p id="followupText"></p>
+  </article>
+  <p class="note">Answers are generated from the selected simulation topic and are illustrative, not predictions.</p>
+</section>
+
+
+<section class="panel" id="videoStudio" style="margin-top:22px">
+  <h2>✦ MIRROR WORLD AI VIDEO STUDIO</h2>
+  <p class="hint">Create a video plan, then use the free public AI video engine below to try generating a real short clip. The video engine runs on a shared online GPU, not on your laptop.</p>
+  <label for="videoMode">1. Choose your video source</label>
+  <select id="videoMode">
+    <option value="simulation">Use my latest future simulation</option>
+    <option value="custom">Create from my own question</option>
+  </select>
+  <label for="videoQuestion">2. Your video question or idea</label>
+  <input id="videoQuestion" type="text" maxlength="220" placeholder="Example: What if humans built a city under the ocean?" style="width:100%;background:#091226;color:white;border:1px solid #344568;border-radius:11px;padding:14px;font-size:15px;outline:none">
+  <label for="videoStyle">3. Choose a video style</label>
+  <select id="videoStyle">
+    <option value="realistic cinematic">Realistic cinematic</option>
+    <option value="3D animation">3D animation</option>
+    <option value="documentary">Documentary</option>
+    <option value="science fiction trailer">Science-fiction trailer</option>
+    <option value="educational explainer">Educational explainer</option>
+    <option value="future news report">Future news report</option>
+  </select>
+  <label for="videoLength">4. Video length</label>
+  <select id="videoLength"><option value="30 seconds">30 seconds</option><option value="60 seconds" selected>60 seconds</option><option value="90 seconds">90 seconds</option><option value="2 minutes">2 minutes</option><option value="5 minutes">5 minutes</option><option value="10 minutes">10 minutes</option></select>
+  <p class="note">Long durations create a full-film storyboard. The free external generator still makes short clips, so generate scenes separately and join them in a video editor to make the full-length film.</p>
+  <button class="primary" id="createVideoPlan" style="margin-top:18px">CREATE MY VIDEO PLAN</button>
+  <div id="videoPlan" style="display:none;margin-top:20px" aria-live="polite">
+    <div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+      <article class="card"><div class="tag">VIDEO CONCEPT</div><h3 id="videoConceptTitle"></h3><p id="videoConceptText"></p></article>
+      <article class="card"><div class="tag">VOICEOVER SCRIPT</div><h3> narration </h3><p id="videoNarration"></p></article>
+    </div>
+    <h3 style="margin-top:20px">Scene visual previews</h3>
+    <p class="hint">These are visual-style previews for planning. They are not rendered video footage.</p>
+    <div class="cards" id="videoPreviews" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-bottom:18px"></div>
+    <h3 style="margin-top:20px">Storyboard</h3>
+    <div class="cards" id="videoScenes" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))"></div>
+    <article class="card" style="margin-top:18px">
+      <div class="tag">NEW · SCENE-BY-SCENE PROMPTS</div>
+      <h3>Generate each scene separately</h3>
+      <p class="hint">Choose a scene to load its own prompt into the AI video prompt box. Keep the same characters and visual style across scenes.</p>
+      <label for="videoSceneSelect">Choose scene</label>
+      <select id="videoSceneSelect" style="width:100%;padding:12px;border-radius:10px">
+        <option value="0">Scene 1 · Opening</option>
+        <option value="1">Scene 2 · The opportunity</option>
+        <option value="2">Scene 3 · The challenge</option>
+        <option value="3">Scene 4 · A shared future</option>
+        <option value="4">Scene 5 · Closing</option>
+      </select>
+      <button class="secondary" id="loadScenePrompt" style="margin-top:12px;width:100%">LOAD THIS SCENE PROMPT</button>
+    </article>
+    <button class="secondary" id="downloadVideoPlan" style="margin-top:16px;width:100%">↓ DOWNLOAD VIDEO PLAN (.TXT)</button>
+    <p class="note" id="videoPlanMessage">Your plan is ready. Use the prompt below in the real AI video engine.</p>
+  </div>
+  <div class="card" style="margin-top:22px">
+    <div class="tag">REAL AI VIDEO · FREE PUBLIC DEMO</div>
+    <h3>Generate an actual video clip</h3>
+    <p class="hint">This opens a public LTX Video model hosted on Hugging Face. Choose <strong>text-to-video</strong>, paste one scene prompt, and press Generate. It creates a short clip, not the complete 2–10 minute film in one go.</p>
+    <label for="actualVideoPrompt">Prompt for the AI video model</label>
+    <textarea id="actualVideoPrompt" rows="4" maxlength="1800" placeholder="Create a realistic cinematic video..." style="width:100%;box-sizing:border-box;background:#091226;color:white;border:1px solid #344568;border-radius:11px;padding:14px;font-size:14px"></textarea>
+    <div class="v24-actions">
+      <button class="secondary" id="copyActualVideoPrompt">COPY VIDEO PROMPT</button>
+      <a class="secondary" href="https://lightricks-ltx-video-distilled.hf.space/" target="_blank" rel="noopener noreferrer" style="display:inline-block;text-decoration:none;text-align:center">OPEN GENERATOR IN NEW TAB ↗</a>
+    </div>
+    <p class="note">The generator is embedded below. If it does not load here, use the “Open generator in new tab” link.</p>
+    <div style="width:100%;height:850px;overflow:hidden;border:1px solid #344568;border-radius:14px;background:#091226">
+      <iframe title="LTX public AI video generator" src="https://lightricks-ltx-video-distilled.hf.space/" loading="lazy" allow="clipboard-read; clipboard-write; camera; microphone" style="width:100%;height:100%;border:0;background:#091226"></iframe>
+    </div>
+    <p class="note">Free shared GPU availability is not guaranteed. Requests may wait, fail, or be rate-limited. The service is external to MIRROR WORLD. Do not upload private photos or personal information.</p>
+  </div>
+
+  <div class="card" id="myVideos" style="margin-top:22px">
+    <div class="tag">MY VIDEOS · LOCAL LIBRARY · V2.9</div>
+    <h3>Preview and manage your downloaded videos</h3>
+    <p class="hint">After a video successfully generates in the external video tool, download it to your computer. Then select one or more downloaded clips here to preview and download them again.</p>
+    <label for="myVideoFile">Choose downloaded video files</label>
+    <input id="myVideoFile" type="file" accept="video/*" multiple
+      style="display:block;width:100%;padding:13px;background:#091226;color:#e8f0ff;border:1px solid #344568;border-radius:11px">
+    <p id="myVideoFileName" class="note" aria-live="polite">No videos selected yet.</p>
+    <div id="myVideoLibrary" class="cards" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:16px"></div>
+    <p class="note">Videos are previewed directly from files on your device. This page does not upload or permanently store them. Keep the original downloaded files in a folder on your computer.</p>
+  </div>
+</section>
+
+
+<section class="panel" id="futureGallery" style="margin-top:22px">
+  <h2>✦ Future World Visual Gallery</h2>
+  <p class="hint">Explore imagined future worlds. Select a world to use it as your next simulation topic.</p>
+  <div class="new-grid" id="worldGallery">
+    <article class="world-tile"><div class="emoji">🚀</div><div><h3>Life on Mars</h3><p>Possible habitats, research stations and life beyond Earth.</p><button class="secondary" onclick="chooseGalleryWorld('What if humans lived on Mars?')">Explore this world</button></div></article>
+    <article class="world-tile" style="background:linear-gradient(135deg,#123c45,#176a72,#35406f)"><div class="emoji">🌊</div><div><h3>Ocean Cities</h3><p>Imagine communities beneath the waves.</p><button class="secondary" onclick="chooseGalleryWorld('What if people built cities under the ocean?')">Explore this world</button></div></article>
+    <article class="world-tile" style="background:linear-gradient(135deg,#30234f,#673c7a,#1d5269)"><div class="emoji">🤖</div><div><h3>Robot Partners</h3><p>People and helpful robots working side by side.</p><button class="secondary" onclick="chooseGalleryWorld('What if robots helped people in everyday life?')">Explore this world</button></div></article>
+    <article class="world-tile" style="background:linear-gradient(135deg,#254b3c,#527b54,#28476b)"><div class="emoji">🌱</div><div><h3>Green Planet</h3><p>Cleaner energy, greener cities and restored nature.</p><button class="secondary" onclick="chooseGalleryWorld('What if every city used clean energy?')">Explore this world</button></div></article>
+    <article class="world-tile" style="background:linear-gradient(135deg,#402d52,#874d6a,#354b79)"><div class="emoji">🏙️</div><div><h3>Smart Cities</h3><p>Connected transport and community-first planning.</p><button class="secondary" onclick="chooseGalleryWorld('What if future cities were designed around people?')">Explore this world</button></div></article>
+    <article class="world-tile" style="background:linear-gradient(135deg,#3d315f,#315c86,#246b78)"><div class="emoji">🎓</div><div><h3>Future Learning</h3><p>New ways for students and teachers to learn together.</p><button class="secondary" onclick="chooseGalleryWorld('What if education changed with helpful technology?')">Explore this world</button></div></article>
+  </div>
+</section>
+
+<section class="panel" id="aiAssistant" style="margin-top:22px">
+  <h2>✦ MIRROR WORLD Assistant</h2>
+  <p class="hint">Ask questions about future technology, cities, education, space or your simulation. This free offline assistant uses built-in topic knowledge; it is not a live cloud AI.</p>
+  <div class="chat-log" id="chatLog" aria-live="polite"><div class="chat-bubble bot">Hello! I’m the MIRROR WORLD Assistant. Ask me a “what if” question about the future.</div></div>
+  <div class="chat-controls">
+    <input id="chatInput" type="text" maxlength="300" placeholder="Ask about a possible future..." style="background:#091226;color:white;border:1px solid #344568;border-radius:11px;padding:14px;font-size:14px">
+    <button class="primary" id="sendChat" style="width:auto;margin:0">SEND</button>
+  </div>
+  <div class="v24-actions">
+    <button class="secondary" id="voiceInput">🎙 Speak a question</button>
+    <button class="secondary" id="readChat">🔊 Read last answer</button>
+    <button class="secondary" id="clearChat">Clear chat</button>
+  </div>
+  <p class="note" id="voiceStatus">Voice input depends on browser support and may require microphone permission.</p>
+</section>
+
+<section class="panel" id="personalDashboard" style="margin-top:22px">
+  <h2>✦ My Personal Dashboard</h2>
+  <p class="hint">A quick overview of your experiments saved in this browser.</p>
+  <div class="new-grid">
+    <div class="stat">Saved discoveries<strong id="dashSaved">0</strong></div>
+    <div class="stat">Latest experiment<strong id="dashLatest">—</strong></div>
+    <div class="stat">Your workspace<strong>On this device</strong></div>
+  </div>
+  <div class="v24-actions">
+    <button class="secondary" id="refreshDashboard">↻ Refresh dashboard</button>
+    <button class="secondary" id="exportHistory">↓ Export discoveries</button>
+  </div>
+  <p class="note">Saved discoveries use this browser's local storage. They are not automatically synced to other devices.</p>
+</section>
+
+<section class="panel" id="languagePanel" style="margin-top:22px">
+  <h2>✦ Language / భాష</h2>
+  <p class="hint">Switch the main interface between English and Telugu. Some generated content may remain in its original language.</p>
+  <select id="languageSelect" aria-label="Choose website language">
+    <option value="en">English</option>
+    <option value="te">తెలుగు (Telugu)</option>
+  </select>
+  <p class="note" id="languageStatus">English interface selected.</p>
+</section>
+
+</main>
+<footer>© 2026 MIRROR WORLD · VERSION 2.9 · Imagine responsibly. Question everything. Explore possibilities.</footer>
+<script>
+const topics = {
+ college:{name:"Education",good:"Learning becomes more flexible, with digital tools supporting teachers and students.",risk:"Access to devices, reliable internet and good guidance may not be equal for everyone.",people:"Schools and colleges combine technology with teamwork, creativity and human guidance."},
+ city:{name:"Cities",good:"Cleaner transport and smarter public services could improve daily life.",risk:"Privacy, cost and unequal access could become important challenges.",people:"Residents help shape local decisions, with technology designed around community needs."},
+ planet:{name:"The planet",good:"Cleaner energy and less waste could help protect natural resources.",risk:"Progress could be uneven, and some environmental problems may remain difficult.",people:"Local communities take part in practical environmental decisions and restoration."},
+ technology:{name:"Technology",good:"Well-designed tools could make tasks easier and help people solve complex problems.",risk:"People may need stronger privacy protections, digital skills and ways to check information.",people:"Human oversight, safety and access guide how new tools are introduced."},
+ robotics:{name:"Robotics",good:"Robots could support people with repetitive tasks and assist in areas such as education, healthcare and industry.",risk:"Work roles may change, and safety, cost and fair access will need attention.",people:"People and robots could work together, with humans guiding important decisions and setting safety rules."}
+};
+const keywordWorlds = [
+ {keys:["mars","planet","space","moon","astronaut","alien"],name:"Space exploration",good:"A growing space community could develop new research, habitats and ways to use local resources.",risk:"Radiation, isolation, supply needs and high costs could make long-term living difficult.",people:"International teams could share research and build safety rules before expanding settlements."},
+ {keys:["robot","robotics","automation","machine"],name:"Robotics",good:"Robots could take on repetitive or risky tasks and support people in workplaces and homes.",risk:"Some jobs and skills could change quickly, making retraining and fair access important.",people:"People could work alongside robots, with humans responsible for important decisions."},
+ {keys:["climate","weather","heat","flood","environment","pollution","forest","water"],name:"Climate and environment",good:"Communities could prepare better with cleaner energy, restoration and early-warning systems.",risk:"Extreme weather, resource pressure and unequal protection could affect communities differently.",people:"Local knowledge and public planning could guide fair, practical climate adaptation."},
+ {keys:["school","college","student","education","learn","class","teacher"],name:"Education",good:"Learning could become more personal, flexible and accessible across different places.",risk:"Unequal devices, connectivity and support could widen learning gaps.",people:"Teachers, students and families could shape learning together, keeping human connection central."},
+ {keys:["health","hospital","doctor","medicine","disease"],name:"Healthcare",good:"Better tools could help health workers spot problems earlier and coordinate care.",risk:"Privacy, affordability and incorrect automated advice would need careful safeguards.",people:"Patients and trained professionals remain central, using technology as support rather than a replacement."},
+ {keys:["farm","agriculture","crop","food","farmer"],name:"Food and farming",good:"Careful use of sensors, forecasting and water-saving methods could support farmers.",risk:"Equipment costs, unreliable data and changing weather could create new pressures.",people:"Farmers could guide which tools are useful locally and share knowledge across communities."},
+ {keys:["car","transport","traffic","road","train","vehicle"],name:"Transport",good:"Connected transport and cleaner vehicles could make some journeys safer and more efficient.",risk:"Infrastructure costs, battery resources and access could remain major challenges.",people:"Cities could design transport around safe, affordable choices for all residents."}
+];
+function getWorld(idea, selectedTopic){
+ const text=idea.toLowerCase();
+ return keywordWorlds.find(world=>world.keys.some(key=>text.includes(key))) || selectedTopic;
+}
+
+function getTimeline(worldName, choiceKey){
+ const timelines = {
+  "Space exploration":["Early research, robotic missions and planning for long stays continue.","Possible test habitats and resource experiments support longer missions.","More regular research stays could develop if safety and supply challenges are solved.","A small, carefully supported off-Earth community is one possible scenario."],
+  "Robotics":["Robots assist with repetitive tasks while people learn new digital skills.","More workplaces test human-robot teamwork and clear safety rules.","Robots may support transport, care and industry, with human oversight important.","Everyday life could include helpful robots, if access and job transitions are managed fairly."],
+  "Climate and environment":["Communities expand climate planning, monitoring and clean-energy projects.","More places may improve flood, heat and water preparedness.","Cleaner infrastructure and restoration could become more common, though progress may vary.","Some communities may be more resilient, depending on choices made and resources available."],
+  "Education":["Students and teachers experiment with digital learning tools.","More classes may combine in-person teaching with personalized digital support.","Learning could become more flexible, with stronger attention to access and digital skills.","Education may blend human mentorship and technology in different ways around the world."],
+  "Healthcare":["Health teams test digital tools that support record keeping and early detection.","More clinics may use connected tools to support appointments and follow-up care.","Technology could help coordinate care, while privacy and affordability remain key.","Healthcare may become more connected, with trained professionals still central."],
+  "Food and farming":["Farmers test water-saving methods, sensors and local weather information.","More farms may use tools to plan irrigation and monitor crop conditions.","Useful technologies could spread if they are affordable and suited to local needs.","Farming may combine local knowledge and smart tools to support reliable food systems."],
+  "Transport":["Cities test cleaner vehicles and smarter traffic management.","More routes may use connected systems and improved public transport.","Cleaner and more coordinated journeys could become more common in some regions.","Transport may offer more connected choices, depending on infrastructure and access."],
+  "Cities":["Communities identify local needs in transport, energy and public services.","Some neighbourhoods may test cleaner mobility and smarter public services.","Successful projects could expand, while privacy and equal access need attention.","Cities may become more responsive to residents if planning stays inclusive."],
+  "The planet":["People and communities build awareness and begin practical local projects.","Clean-energy and restoration projects may expand in some areas.","Environmental progress could grow, but difficult problems may remain.","The planet's future will depend on long-term cooperation and choices made today."],
+  "Technology":["New tools are tested, and people build skills to use them responsibly.","Useful technologies may become more common in homes, schools and workplaces.","Safety, privacy and access could shape which innovations succeed.","Technology may be more integrated into daily life, guided by human choices."]
+ };
+ const base = timelines[worldName] || timelines["Technology"];
+ const decisionNotes = {
+  balanced:[
+   "Small pilot projects are tested and improved before wider use.",
+   "Training, safety checks and public feedback help guide expansion.",
+   "Successful ideas spread gradually, while teams monitor unexpected effects.",
+   "Progress is steady where evidence, access and safeguards support it."
+  ],
+  fast:[
+   "Early adopters move quickly, testing new ideas in real settings.",
+   "Adoption may spread rapidly, creating opportunities and pressure to adapt.",
+   "Fast growth could bring major change, while careful testing remains important.",
+   "The future may look very different, but managing risks and unequal access is essential."
+  ],
+  people:[
+   "Communities discuss what they need and who might be affected.",
+   "Access, safety and people's feedback shape the next steps.",
+   "Decisions give priority to fairness, wellbeing and support for those affected.",
+   "Progress is judged not only by new technology, but by whether it helps people."
+  ]
+ };
+ const notes = decisionNotes[choiceKey] || decisionNotes.balanced;
+ return base.map((line,index)=>line+" "+notes[index]);
+}
+const choices = {
+ balanced:{label:"Balanced adoption",line:"New tools are introduced step by step, with testing, training and safeguards."},
+ fast:{label:"Fast adoption",line:"Change happens quickly, creating exciting opportunities but also pressure to adapt."},
+ people:{label:"People-first approach",line:"Decisions focus on fairness, wellbeing and community needs before speed."}
+};
+let currentExperiment = null;
+function loadHistory(){
+ const items=JSON.parse(localStorage.getItem("mirrorWorldHistory")||"[]");
+ const box=document.getElementById("history");
+ box.innerHTML=items.length ? items.map((item,i)=>`<article class="card" style="margin:10px 0"><div class="tag">SAVED EXPERIMENT ${items.length-i}</div><h3>${escapeText(item.idea || item.topic)}</h3><p>Year: ${escapeText(item.year)} · World: ${escapeText(item.topic)}</p></article>`).join("") : '<p class="note">No saved experiments yet.</p>';
+}
+function escapeText(value){return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+loadHistory();
+document.getElementById("run").addEventListener("click",()=>{
+ const year=document.getElementById("year").value;
+ const idea=document.getElementById("idea").value.trim();
+ const selectedTopic=topics[document.getElementById("topic").value];
+ const topic=idea ? getWorld(idea,selectedTopic) : selectedTopic;
+ const choiceKey=document.getElementById("choice").value;
+ const timeline=getTimeline(topic.name,choiceKey);
+ const timelineYears=["2026","2030","2040","2050"];
+ document.getElementById("timelineCards").innerHTML=timelineYears.map((y,i)=>
+  `<article class="card"><div class="tag">${y}</div><p>${escapeText(timeline[i])}</p></article>`
+ ).join("");
+ const focus=idea ? `Your question: “${escapeText(idea)}”. ` : "";
+ const choice=choices[document.getElementById("choice").value];
+ const fastNote=choice.label==="Fast adoption" ? "Fast change may create momentum, but testing and preparation become essential." : "A gradual approach gives people time to learn, adapt and notice unintended effects.";
+ const peopleNote=choice.label==="People-first approach" ? "Community needs and fairness guide which changes happen first." : "The best results depend on including people who may otherwise be left out.";
+ const futures=[
+  {tag:"PATH A · OPPORTUNITY",title:"A promising breakthrough",body:focus+topic.good+" "+fastNote,focus:"Opportunity: build on what works and widen access."},
+  {tag:"PATH B · PRESSURE POINT",title:"The unexpected challenge",body:focus+topic.risk+" A weak plan or unequal access could make this future harder to achieve.",focus:"Challenge: identify risks early and prepare safeguards."},
+  {tag:"PATH C · PEOPLE'S CHOICE",title:"A future shaped together",body:focus+topic.people+" "+peopleNote+" "+choice.line,focus:"Possibility: progress with people involved."}
+ ];
+ currentExperiment={year,idea,topic:topic.name,choice:choice.label,futures:futures.map(f=>({title:f.title,body:f.body,focus:f.focus})),timeline};
+ document.getElementById("reportMessage").textContent="";
+ document.getElementById("resultTitle").textContent="Your "+year+" "+topic.name+" possibilities";
+ document.getElementById("cards").innerHTML=futures.map(f=>`<article class="card"><div class="tag">${f.tag}</div><h3>${f.title}</h3><p>${f.body}</p><p><strong>${f.focus}</strong></p></article>`).join("");
+ document.getElementById("results").style.display="block";
+ document.getElementById("results").scrollIntoView({behavior:"smooth",block:"start"});
+});
+
+document.getElementById("compare").addEventListener("click",()=>{
+ const idea=document.getElementById("idea").value.trim();
+ const selectedTopic=topics[document.getElementById("topic").value];
+ const topic=idea ? getWorld(idea,selectedTopic) : selectedTopic;
+ const modes=[
+  {key:"balanced",name:"Balanced",desc:"Careful, gradual adoption"},
+  {key:"fast",name:"Fast adoption",desc:"Quick change and adaptation"},
+  {key:"people",name:"People first",desc:"Fairness and wellbeing"}
+ ];
+ const years=["2026","2030","2040","2050"];
+ const grid=document.getElementById("compareGrid");
+ grid.innerHTML=modes.map(mode=>{
+  const items=getTimeline(topic.name,mode.key);
+  return `<article class="compare-card">
+   <div class="tag">${mode.name.toUpperCase()}</div>
+   <h3>${mode.desc}</h3>
+   ${items.map((line,index)=>`<p><span class="compare-year">${years[index]}</span><br>${escapeText(line)}</p>`).join("")}
+  </article>`;
+ }).join("");
+ document.getElementById("comparison").style.display="block";
+ document.getElementById("comparison").scrollIntoView({behavior:"smooth",block:"start"});
+});
+document.getElementById("downloadReport").addEventListener("click",()=>{
+  if(!currentExperiment){document.getElementById("reportMessage").textContent="Run a future simulation first.";return;}
+  const report=[
+    "MIRROR WORLD — FUTURE REPORT",
+    "================================",
+    "Question: "+(currentExperiment.idea || "Future of "+currentExperiment.topic),
+    "Target year: "+currentExperiment.year,
+    "World: "+currentExperiment.topic,
+    "Decision style: "+currentExperiment.choice,
+    "",
+    "THREE POSSIBLE FUTURES",
+    "----------------------",
+    ...currentExperiment.futures.flatMap((f,i)=>[(i+1)+". "+f.title,f.body,f.focus,""]),
+    "TIMELINE",
+    "--------",
+    ...currentExperiment.timeline.map((line,i)=>["Stage "+(i+1)+": "+line]),
+    "",
+    "NOTE: This is a creative thought experiment, not a scientific forecast or guaranteed prediction."
+  ].join("\n");
+  const blob=new Blob([report],{type:"text/plain;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement("a");
+  link.href=url;
+  link.download="MIRROR_WORLD_Future_Report.txt";
+  document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+  document.getElementById("reportMessage").textContent="Your Future Report has been prepared for download.";
+});
+
+document.getElementById("save").addEventListener("click",()=>{
+ if(!currentExperiment){document.getElementById("saveMessage").textContent="Run a future simulation first.";return;}
+ const items=JSON.parse(localStorage.getItem("mirrorWorldHistory")||"[]");
+ items.unshift(currentExperiment);
+ localStorage.setItem("mirrorWorldHistory",JSON.stringify(items.slice(0,20)));
+ document.getElementById("saveMessage").textContent="Saved! You can find it under My discoveries.";
+ loadHistory();
+});
+document.getElementById("reset").addEventListener("click",()=>{
+ document.getElementById("results").style.display="none";
+ document.querySelector(".panel").scrollIntoView({behavior:"smooth",block:"start"});
+});
+
+document.getElementById("makeInsight").addEventListener("click",()=>{
+ const idea=document.getElementById("idea").value.trim();
+ const selectedTopic=topics[document.getElementById("topic").value];
+ const world=idea ? getWorld(idea,selectedTopic) : selectedTopic;
+ const name=world.name || "your chosen topic";
+ const mode=document.getElementById("choice").value;
+ const year=document.getElementById("year").value;
+ const question=idea ? `Your question is: “${idea}”. ` : `You are exploring: ${name}. `;
+ const approach={
+  balanced:"carefully, with testing, training and clear safety rules",
+  fast:"quickly, while people adapt to rapid change",
+  people:"with people's needs, fairness and wellbeing at the centre"
+ }[mode];
+
+ const explain=`${question}By ${year}, ${name.toLowerCase()} could develop in several ways. In this scenario, people introduce change ${approach}. ${world.people || "People would need to consider who benefits and who may be affected."} The outcome would depend on resources, good decisions and how communities respond.`;
+ const story=`Imagine waking up in ${year} in a world shaped by ${name.toLowerCase()}. You remember asking, “${idea || `What could the future of ${name.toLowerCase()} look like?`}” Around you, people are trying new ideas. Some changes make everyday tasks easier, while your community discusses how to keep them safe and fair. It is one possible story—not a prediction.`;
+ const benefits=`${world.good || "New opportunities may emerge for learning, work and problem-solving."} People may also find new ways to collaborate and solve shared challenges.`;
+ const challenges=`${world.risk || "The changes may create costs or unequal access."} Privacy, safety, affordability and support for people affected should be considered.`;
+
+ document.getElementById("insightExplain").textContent=explain;
+ document.getElementById("insightStory").textContent=story;
+ document.getElementById("insightBenefits").textContent=benefits;
+ document.getElementById("insightChallenges").textContent=challenges;
+ document.getElementById("insightOutput").style.display="block";
+ document.getElementById("insightOutput").scrollIntoView({behavior:"smooth",block:"start"});
+});
+
+
+document.getElementById("exploreFollowup").addEventListener("click",()=>{
+ const idea=document.getElementById("idea").value.trim();
+ const selectedTopic=topics[document.getElementById("topic").value];
+ const world=idea ? getWorld(idea,selectedTopic) : selectedTopic;
+ const key=document.getElementById("followup").value;
+ const answers={
+  benefit:{title:"The biggest possible benefit",text:world.good+" The benefit would be strongest if it is affordable, reliable and available to different communities."},
+  risk:{title:"The biggest challenge",text:world.risk+" Planning, testing and listening to affected people can help reduce these risks."},
+  people:{title:"Changes to everyday life",text:world.people+" Daily routines could change in different ways depending on people's location, resources and choices."},
+  prepare:{title:"How people can prepare today",text:"People can build relevant skills, learn how the topic affects their community, compare reliable information and take part in careful planning. For "+world.name.toLowerCase()+", preparation should also consider: "+world.risk}
+ };
+ const answer=answers[key];
+ document.getElementById("followupTitle").textContent=answer.title;
+ document.getElementById("followupText").textContent=answer.text;
+ document.getElementById("followupAnswer").style.display="block";
+ document.getElementById("followupAnswer").scrollIntoView({behavior:"smooth",block:"nearest"});
+});
+
+
+function formatVideoTime(seconds){
+ const m=Math.floor(seconds/60), s=seconds%60;
+ return m+":"+String(s).padStart(2,"0");
+}
+let latestVideoPlan = null;
+function buildScenePrompt(index,idea,style,length,sceneVisuals){
+ const sceneNames=["Opening","The opportunity","The challenge","A shared future","Closing"];
+ const sceneDirections=[
+  "Establish the setting and introduce the central idea. Show the main character or group for the first time.",
+  "Continue the same story. Show the main character or group discovering and experiencing a promising opportunity.",
+  "Continue directly from the previous scene. Show a believable obstacle and people responding thoughtfully.",
+  "Continue the same story. Show people cooperating, discussing choices, and shaping a possible future.",
+  "Conclude the same story with a memorable final moment and a wide cinematic closing shot."
+ ];
+ return "Create ONLY Scene "+(index+1)+" ("+sceneNames[index]+") as a short standalone clip for a longer "+length+" "+style+" film. Overall story idea: "+idea+". Scene direction: "+sceneDirections[index]+" Visual details: "+sceneVisuals[index]+" Show realistic people with natural human movement, believable facial expressions, detailed environments, cinematic camera movement, coherent motion, and natural lighting. Maintain continuity with the other scenes: reuse the same main characters, facial features, clothing, location design, and overall color palette. Avoid cartoon appearance, distorted faces, flicker, blurry details, subtitles, logos, and text. This is one short scene, not the complete film.";
+}
+document.getElementById("createVideoPlan").addEventListener("click",()=>{
+ const mode=document.getElementById("videoMode").value;
+ const custom=document.getElementById("videoQuestion").value.trim();
+ const idea=(mode==="simulation" && currentExperiment) ? (currentExperiment.idea || "What could the future of "+currentExperiment.topic+" look like?") : custom;
+ if(!idea){
+  document.getElementById("videoPlanMessage").textContent= mode==="simulation" ? "Run a future simulation first, or choose 'Create from my own question'." : "Please enter a video question or idea first.";
+  document.getElementById("videoPlan").style.display="block";
+  return;
+ }
+ const style=document.getElementById("videoStyle").value;
+ const length=document.getElementById("videoLength").value;
+ const topic=mode==="simulation" && currentExperiment ? currentExperiment.topic : "your imagined future";
+ const year=mode==="simulation" && currentExperiment ? currentExperiment.year : "a possible future";
+ const totalSeconds = length.includes("minutes")
+   ? Number.parseInt(length,10)*60
+   : Number.parseInt(length,10);
+ const sceneSeconds = Math.round(totalSeconds/5);
+ const sceneTitles = ["Opening","The opportunity","The challenge","A shared future","Closing"];
+ const sceneVisuals = [
+  "A wide cinematic establishing view introducing the world and central question.",
+  "Show realistic people, places and technology experiencing a promising change.",
+  "Show a believable obstacle and people working together to understand it.",
+  "Show people discussing choices and shaping a thoughtful future together.",
+  "End with a memorable wide cinematic shot that concludes the story."
+ ];
+ const sceneVoices = [
+  "Imagine a world where this becomes possible. Our question is: "+idea,
+  "One possible path brings new opportunities, discoveries and ways to solve problems.",
+  "But every major change brings challenges. Safety, access, cost and fairness matter.",
+  "The outcome depends on the choices people make and how responsibly they prepare.",
+  "This is one possible future—not a prediction. What future would you choose?"
+ ];
+ const scenes = sceneTitles.map((title,i)=>({
+   time:"Scene "+(i+1)+" · "+title+" ("+formatVideoTime(i*sceneSeconds)+"–"+formatVideoTime((i+1)*sceneSeconds)+")",
+   visual:sceneVisuals[i],
+   voice:sceneVoices[i]
+ }));
+ const narration=scenes.map(x=>x.voice).join(" ");
+ latestVideoPlan={idea,style,length,topic,year,scenes,narration};
+ const aiPrompt=buildScenePrompt(0,idea,style,length,sceneVisuals);
+ document.getElementById("actualVideoPrompt").value=aiPrompt;
+ document.getElementById("videoSceneSelect").value="0";
+ document.getElementById("videoConceptTitle").textContent=style+" · "+length;
+ document.getElementById("videoConceptText").textContent="A five-scene video concept based on: “"+idea+"” Topic: "+topic+". Target: "+year+".";
+ document.getElementById("videoNarration").textContent=narration;
+ const previewThemes={
+  "realistic cinematic":"linear-gradient(135deg,#172b45,#526c83 55%,#d1a66a)",
+  "3D animation":"linear-gradient(135deg,#392b70,#277f9b 55%,#8bd8cf)",
+  "documentary":"linear-gradient(135deg,#263b32,#77866b 55%,#c4b58b)",
+  "science fiction trailer":"linear-gradient(135deg,#090d2d,#343b86 55%,#a34caa)",
+  "educational explainer":"linear-gradient(135deg,#123b56,#247e91 55%,#8ac9ba)",
+  "future news report":"linear-gradient(135deg,#17243d,#31527b 55%,#b54f59)"
+ };
+ document.getElementById("videoPreviews").innerHTML=scenes.map((x,i)=>`<article class="card" style="background:${previewThemes[style]||previewThemes.documentary};min-height:145px;display:flex;flex-direction:column;justify-content:space-between"><div class="tag">${escapeText(x.time)}</div><div style="font-size:12px;color:#fff;background:#07101e99;padding:9px;border-radius:9px">${escapeText(idea)}</div><div style="font-size:11px;color:#fff">${escapeText(style)} · visual concept ${i+1}</div></article>`).join("");
+ document.getElementById("videoScenes").innerHTML=scenes.map(x=>`<article class="card"><div class="tag">${escapeText(x.time)}</div><p><strong>Visual:</strong> ${escapeText(x.visual)}</p><p><strong>Voiceover:</strong> ${escapeText(x.voice)}</p></article>`).join("");
+ document.getElementById("videoPlanMessage").textContent="Your selected long-form storyboard is ready. The external generator still creates short clips only; generate each scene separately and join the clips in a video editor to make the complete film. The storyboard previews are not actual footage.";
+ document.getElementById("videoPlan").style.display="block";
+ document.getElementById("videoPlan").scrollIntoView({behavior:"smooth",block:"start"});
+});
+document.getElementById("loadScenePrompt").addEventListener("click",()=>{
+ if(!latestVideoPlan){document.getElementById("videoPlanMessage").textContent="Create your video plan first.";return;}
+ const index=Number(document.getElementById("videoSceneSelect").value);
+ const visuals=[
+  "A wide cinematic establishing view introducing the world and central question.",
+  "Show realistic people, places and technology experiencing a promising change.",
+  "Show a believable obstacle and people working together to understand it.",
+  "Show people discussing choices and shaping a thoughtful future together.",
+  "End with a memorable wide cinematic shot that concludes the story."
+ ];
+ document.getElementById("actualVideoPrompt").value=buildScenePrompt(index,latestVideoPlan.idea,latestVideoPlan.style,latestVideoPlan.length,visuals);
+ document.getElementById("videoPlanMessage").textContent="Scene "+(index+1)+" prompt loaded. Copy it, then paste it into the external LTX Video generator. Generate scenes one at a time.";
+ document.getElementById("actualVideoPrompt").scrollIntoView({behavior:"smooth",block:"center"});
+});
+
+document.getElementById("copyActualVideoPrompt").addEventListener("click",async()=>{
+ const prompt=document.getElementById("actualVideoPrompt").value.trim();
+ if(!prompt){document.getElementById("videoPlanMessage").textContent="Create a video plan first, or type your own prompt above.";return;}
+ try{await navigator.clipboard.writeText(prompt);document.getElementById("videoPlanMessage").textContent="Video prompt copied. Paste it into the text-to-video generator below.";}
+ catch(e){document.getElementById("actualVideoPrompt").select();document.getElementById("videoPlanMessage").textContent="Select and copy the prompt manually, then paste it into the generator.";}
+});
+
+document.getElementById("downloadVideoPlan").addEventListener("click",()=>{
+ if(!latestVideoPlan)return;
+ const p=latestVideoPlan;
+ const text=["MIRROR WORLD — VIDEO PLAN","=========================","Idea: "+p.idea,"Style: "+p.style,"Length: "+p.length,"","VOICEOVER SCRIPT",p.narration,"","STORYBOARD",...p.scenes.flatMap((s,i)=>[(i+1)+". "+s.time,"Visual: "+s.visual,"Voiceover: "+s.voice,""]),"Note: This is a long-form script/storyboard target, not a rendered video. The external generator makes short clips; generate scenes separately and join them in a video editor."].join("\n");
+ const blob=new Blob([text],{type:"text/plain;charset=utf-8"});
+ const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="MIRROR_WORLD_Video_Plan.txt";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+});
+
+
+// ===== MIRROR WORLD V2.6: free local features =====
+function chooseGalleryWorld(question){
+  const idea=document.getElementById("idea");
+  idea.value=question;
+  document.getElementById("topic").value="technology";
+  idea.scrollIntoView({behavior:"smooth",block:"center"});
+  idea.focus();
+}
+function addChatBubble(text,who){
+  const log=document.getElementById("chatLog");
+  const bubble=document.createElement("div");
+  bubble.className="chat-bubble "+who;
+  bubble.textContent=text;
+  log.appendChild(bubble);
+  log.scrollTop=log.scrollHeight;
+}
+function localFutureAnswer(question){
+  const q=question.toLowerCase();
+  let world=keywordWorlds.find(w=>w.keys.some(k=>q.includes(k)));
+  if(!world){
+    if(q.includes("mars")||q.includes("space")) world=keywordWorlds[0];
+    else if(q.includes("city")) world=topics.city;
+    else if(q.includes("school")||q.includes("learn")) world=topics.college;
+    else if(q.includes("robot")) world=topics.robotics;
+    else if(q.includes("planet")||q.includes("energy")) world=topics.planet;
+    else world=topics.technology;
+  }
+  const name=world.name||"this future";
+  return "One possible future for "+name+": "+(world.good||"New opportunities may emerge if people plan carefully.")+
+    "\n\nA challenge to consider: "+(world.risk||"Cost, safety and equal access need attention.")+
+    "\n\nPeople's role: "+(world.people||"People should guide important decisions and check whether changes are fair.")+
+    "\n\nThis is an imaginative scenario, not a prediction. I work offline using built-in responses, so I may not know current events.";
+}
+let lastAssistantAnswer="";
+function sendAssistantMessage(){
+  const input=document.getElementById("chatInput");
+  const question=input.value.trim();
+  if(!question)return;
+  addChatBubble(question,"user");
+  input.value="";
+  lastAssistantAnswer=localFutureAnswer(question);
+  addChatBubble(lastAssistantAnswer,"bot");
+}
+document.getElementById("sendChat").addEventListener("click",sendAssistantMessage);
+document.getElementById("chatInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendAssistantMessage();});
+document.getElementById("clearChat").addEventListener("click",()=>{
+  document.getElementById("chatLog").innerHTML='<div class="chat-bubble bot">Chat cleared. Ask me another future question!</div>';
+  lastAssistantAnswer="";
+});
+document.getElementById("readChat").addEventListener("click",()=>{
+  if(!lastAssistantAnswer){document.getElementById("voiceStatus").textContent="Ask a question first.";return;}
+  if(!("speechSynthesis" in window)){document.getElementById("voiceStatus").textContent="Speech playback is not supported in this browser.";return;}
+  speechSynthesis.cancel();
+  const utterance=new SpeechSynthesisUtterance(lastAssistantAnswer);
+  utterance.lang=document.getElementById("languageSelect").value==="te"?"te-IN":"en-IN";
+  speechSynthesis.speak(utterance);
+});
+document.getElementById("voiceInput").addEventListener("click",()=>{
+  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!Recognition){document.getElementById("voiceStatus").textContent="Voice input is not supported by this browser. You can type your question instead.";return;}
+  const recognition=new Recognition();
+  recognition.lang=document.getElementById("languageSelect").value==="te"?"te-IN":"en-IN";
+  recognition.onstart=()=>document.getElementById("voiceStatus").textContent="Listening…";
+  recognition.onresult=e=>{
+    document.getElementById("chatInput").value=e.results[0][0].transcript;
+    document.getElementById("voiceStatus").textContent="Voice captured. Press SEND to ask.";
+  };
+  recognition.onerror=()=>document.getElementById("voiceStatus").textContent="Microphone unavailable or permission denied. You can type instead.";
+  recognition.onend=()=>{if(document.getElementById("voiceStatus").textContent==="Listening…")document.getElementById("voiceStatus").textContent="Voice input ended.";};
+  recognition.start();
+});
+function refreshDashboard(){
+  let items=[];
+  try{items=JSON.parse(localStorage.getItem("mirrorWorldHistory")||"[]");}catch(e){}
+  document.getElementById("dashSaved").textContent=items.length;
+  document.getElementById("dashLatest").textContent=items.length?(items[0].topic||"Saved"):"—";
+}
+document.getElementById("refreshDashboard").addEventListener("click",refreshDashboard);
+document.getElementById("exportHistory").addEventListener("click",()=>{
+  let items=[];
+  try{items=JSON.parse(localStorage.getItem("mirrorWorldHistory")||"[]");}catch(e){}
+  if(!items.length){alert("No saved discoveries to export yet.");return;}
+  const blob=new Blob([JSON.stringify(items,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;a.download="MIRROR_WORLD_Discoveries.json";
+  document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+});
+refreshDashboard();
+
+// Basic bilingual interface labels. The original English content remains available.
+const translations={
+  te:{
+    "Step into tomorrow.":"రేపటి ప్రపంచంలోకి అడుగుపెట్టండి.",
+    "Open a future simulation":"భవిష్యత్ సిమ్యులేషన్ ప్రారంభించండి",
+    "1. Write your own future question":"1. మీ భవిష్యత్ ప్రశ్నను రాయండి",
+    "2. Choose your future year":"2. భవిష్యత్ సంవత్సరాన్ని ఎంచుకోండి",
+    "3. Choose a world":"3. ఒక ప్రపంచాన్ని ఎంచుకోండి",
+    "4. Choose a major decision":"4. ఒక ముఖ్యమైన నిర్ణయాన్ని ఎంచుకోండి",
+    "✦ REVEAL MY POSSIBLE FUTURES":"✦ నా భవిష్యత్ అవకాశాలను చూపించు",
+    "⇄ Compare all 3 decisions":"⇄ మూడు నిర్ణయాలను పోల్చండి",
+    "My discoveries":"నా ఆవిష్కరణలు",
+    "My Future Timeline":"నా భవిష్యత్ టైమ్‌లైన్",
+    "✦ Future Insight Studio":"✦ భవిష్యత్ విశ్లేషణ స్టూడియో",
+    "CREATE MY FUTURE INSIGHT":"నా భవిష్యత్ విశ్లేషణను రూపొందించు",
+    "✦ Interactive Future Explorer":"✦ ఇంటరాక్టివ్ ఫ్యూచర్ ఎక్స్‌ప్లోరర్",
+    "EXPLORE THIS QUESTION":"ఈ ప్రశ్నను అన్వేషించు",
+    "✦ MIRROR WORLD AI VIDEO STUDIO":"✦ MIRROR WORLD AI వీడియో స్టూడియో",
+    "CREATE MY VIDEO PLAN":"నా వీడియో ప్లాన్ రూపొందించు",
+    "✦ Future World Visual Gallery":"✦ భవిష్యత్ ప్రపంచాల గ్యాలరీ",
+    "✦ MIRROR WORLD Assistant":"✦ MIRROR WORLD సహాయకుడు",
+    "SEND":"పంపు",
+    "✦ My Personal Dashboard":"✦ నా వ్యక్తిగత డ్యాష్‌బోర్డ్",
+    "✦ Language / భాష":"✦ భాష"
+  }
+};
+const originalTexts=new Map();
+function setInterfaceLanguage(lang){
+  document.querySelectorAll("h1,h2,label,button").forEach(el=>{
+    if(!originalTexts.has(el))originalTexts.set(el,el.textContent);
+    const original=originalTexts.get(el);
+    el.textContent=lang==="te"?(translations.te[original]||original):original;
+  });
+  document.getElementById("languageStatus").textContent=lang==="te"?"తెలుగు ఇంటర్‌ఫేస్ ఎంపిక చేయబడింది.":"English interface selected.";
+  document.documentElement.lang=lang==="te"?"te":"en";
+}
+document.getElementById("languageSelect").addEventListener("change",e=>setInterfaceLanguage(e.target.value));
+
+</script>
+
+<script>
+(() => {
+  const picker = document.getElementById("myVideoFile");
+  const library = document.getElementById("myVideoLibrary");
+  const fileName = document.getElementById("myVideoFileName");
+  const objectUrls = [];
+
+  if (!picker || !library || !fileName) return;
+
+  picker.addEventListener("change", () => {
+    library.innerHTML = "";
+    objectUrls.forEach(url => URL.revokeObjectURL(url));
+    objectUrls.length = 0;
+
+    const files = Array.from(picker.files || []);
+    if (!files.length) {
+      fileName.textContent = "No videos selected yet.";
+      return;
+    }
+
+    const validFiles = files.filter(file => file.type.startsWith("video/"));
+    const invalidCount = files.length - validFiles.length;
+    fileName.textContent = validFiles.length + " video(s) ready to preview." +
+      (invalidCount ? " " + invalidCount + " non-video file(s) skipped." : "");
+
+    validFiles.forEach((file, index) => {
+      const url = URL.createObjectURL(file);
+      objectUrls.push(url);
+
+      const card = document.createElement("article");
+      card.className = "card";
+      card.style.minWidth = "0";
+
+      const tag = document.createElement("div");
+      tag.className = "tag";
+      tag.textContent = "VIDEO " + (index + 1);
+
+      const title = document.createElement("h3");
+      title.textContent = file.name;
+
+      const details = document.createElement("p");
+      details.textContent = (file.size / (1024 * 1024)).toFixed(1) + " MB";
+
+      const player = document.createElement("video");
+      player.controls = true;
+      player.playsInline = true;
+      player.preload = "metadata";
+      player.src = url;
+      player.style.cssText = "width:100%;max-height:260px;background:#050914;border-radius:12px;margin:10px 0";
+
+      const download = document.createElement("a");
+      download.className = "secondary";
+      download.href = url;
+      download.download = file.name || "MIRROR_WORLD_VIDEO";
+      download.textContent = "↓ DOWNLOAD THIS VIDEO";
+      download.style.cssText = "display:block;text-decoration:none;text-align:center;margin-top:10px;padding:13px;border-radius:12px;font-weight:800";
+
+      card.append(tag, title, details, player, download);
+      library.appendChild(card);
+    });
+  });
+
+  window.addEventListener("beforeunload", () => {
+    objectUrls.forEach(url => URL.revokeObjectURL(url));
+  });
+})();
+</script>
+
+</body>
+</html>
